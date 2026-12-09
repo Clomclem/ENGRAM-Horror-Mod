@@ -114,6 +114,14 @@ public class DebugCommands {
                                 .executes(context -> executeEvent(context.getSource(), "chunk_deletion")))
                             .then(literal("burning_forest")
                                 .executes(context -> executeEvent(context.getSource(), "burning_forest"))))
+                        .then(literal("fakechat")
+                            .then(argument("message", StringArgumentType.greedyString())
+                                .executes(context -> {
+                                    ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                                    String message = StringArgumentType.getString(context, "message");
+                                    ModNetworking.sendFakeChat(player, Text.literal(message));
+                                    return 1;
+                                })))
                         .then(literal("fakefootsteps")
                             .executes(DebugCommands::triggerFakeFootsteps))
                         .then(literal("stalkingfootsteps")

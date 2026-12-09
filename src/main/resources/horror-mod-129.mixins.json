@@ -12,6 +12,7 @@
     "SleepManagerMixin"
   ],
   "client": [
+    "client.ChatHudMixin",
     "client.GameRendererAccessor",
     "client.GameRendererMixin",
     "client.MinecraftClientAccessor",

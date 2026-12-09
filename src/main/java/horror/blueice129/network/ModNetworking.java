@@ -18,6 +18,8 @@ public class ModNetworking {
     public static final Identifier LILY_RAIN_START_ID = new Identifier(HorrorMod129.MOD_ID, "lily_rain_start");
     public static final Identifier LILY_RAIN_STOP_ID = new Identifier(HorrorMod129.MOD_ID, "lily_rain_stop");
 
+    public static final Identifier FAKE_CHAT_ID = new Identifier(HorrorMod129.MOD_ID, "fake_chat");
+
     public static void registerPackets() {
         // No server-side registration required for simple S2C packets with Fabric.
         HorrorMod129.LOGGER.info("ModNetworking initialized (no explicit packet registration required)");
@@ -41,6 +43,16 @@ public class ModNetworking {
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         buf.writeInt(entityId);
         ServerPlayNetworking.send(player, ENTITY_SCREENSHOT_ID, buf);
+    }
+
+    /**
+     * Shows a client-only chat line that vanishes when the player opens chat.
+     * It is never added to the real chat log.
+     */
+    public static void sendFakeChat(ServerPlayerEntity player, net.minecraft.text.Text message) {
+        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+        buf.writeText(message);
+        ServerPlayNetworking.send(player, FAKE_CHAT_ID, buf);
     }
 
     public static void sendLilyRainStart(ServerPlayerEntity player, BlockPos pos) {

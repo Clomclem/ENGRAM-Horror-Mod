@@ -4,12 +4,14 @@ import horror.blueice129.HorrorMod129;
 import horror.blueice129.client.sound.LilyRainSoundManager;
 import horror.blueice129.config.ConfigManager;
 import horror.blueice129.feature.BrightnessChanger;
+import horror.blueice129.feature.FakeChatMessage;
 import horror.blueice129.feature.FpsLimiter;
 import horror.blueice129.feature.MouseSensitivityChanger;
 import horror.blueice129.feature.RenderDistanceChanger;
 import horror.blueice129.feature.SmoothLightingChanger;
 import horror.blueice129.utils.ScreenshotFromEntity;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 // import net.minecraft.network.PacketByteBuf;
@@ -65,6 +67,12 @@ public class ClientPacketHandler {
                 (client, handler, buf, responseSender) -> {
                     final BlockPos pos = buf.readBlockPos();
                     client.execute(() -> LilyRainSoundManager.stop(pos));
+                });
+
+        ClientPlayNetworking.registerGlobalReceiver(ModNetworking.FAKE_CHAT_ID,
+                (client, handler, buf, responseSender) -> {
+                    final Text message = buf.readText();
+                    client.execute(() -> FakeChatMessage.show(message));
                 });
 
         HorrorMod129.LOGGER.info("Registered client packet receivers");

@@ -3,6 +3,7 @@ package horror.blueice129.client;
 import net.fabricmc.api.ClientModInitializer;
 import horror.blueice129.HorrorMod129;
 import horror.blueice129.client.sound.LilyRainSoundManager;
+import horror.blueice129.feature.FakeChatMessage;
 import horror.blueice129.feature.PlayerStateHud;
 import horror.blueice129.feature.VersionHud;
 import horror.blueice129.network.ClientPacketHandler;
@@ -36,6 +37,7 @@ public class HorrorMod129Client implements ClientModInitializer {
         DisclaimerScheduler.initialize();
         PlayerStateScheduler.initialize();
         VersionHud.initialize();
+        FakeChatMessage.initialize();
         PlayerStateHud.initialize();
         ScreenshotFromEntity.initialize();
         FullbrightKiller.initialize();
