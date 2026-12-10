@@ -4,6 +4,7 @@ import horror.blueice129.command.DebugCommands;
 // import horror.blueice129.command.RtpCommand;
 import horror.blueice129.config.ConfigManager;
 import horror.blueice129.entity.Blueice129Entity;
+import horror.blueice129.feature.CavePreMiner;
 import horror.blueice129.network.ModNetworking;
 import horror.blueice129.scheduler.AgroMeterScheduler;
 import horror.blueice129.scheduler.Blueice129SpawnScheduler;
@@ -69,6 +70,7 @@ public class HorrorMod129 implements ModInitializer {
 		Blueice129SpawnScheduler.register();
 		StalkerSpawnScheduler.register();
 		CaveMinerScheduler.register();
+		CavePreMiner.register();
 		FakeFootstepScheduler.register();
 		StalkingFootstepScheduler.register();
 		HomeEventScheduler.register();

@@ -1115,12 +1115,12 @@ public class DebugCommands {
             return 0;
         }
 
-        source.sendFeedback(() -> Text.literal("Attempting to pre-mine a cave..."), false);
-        CavePreMiner.preMineCave(
-                player.getWorld(),
-                player.getBlockPos(),
-                player
-        );
+        if (!CavePreMiner.preMineCave(player.getWorld(), player.getBlockPos(), player)) {
+            source.sendError(Text.literal("A cave is already being pre-mined"));
+            return 0;
+        }
+        source.sendFeedback(() -> Text.literal("Pre-mining a cave over the next few seconds (see the log for progress)..."),
+                false);
         return Command.SINGLE_SUCCESS;
     }
 

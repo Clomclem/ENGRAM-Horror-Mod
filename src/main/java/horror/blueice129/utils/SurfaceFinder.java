@@ -5,6 +5,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Queue;
@@ -48,6 +49,10 @@ public class SurfaceFinder {
                 new BlockPos(x, world.getBottomY() + (world.getTopY() - world.getBottomY()) / 2, z), 1)) {
             return -1; // Return -1 if chunk couldn't be loaded
         }
+
+        // Everything above the highest non-air block is air, so start there instead of scanning
+        // down from the top of the world (same result, ~250 fewer block reads per column).
+        y = Math.min(y, world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z));
 
         while (y > world.getBottomY()) {
             pos.setY(y);

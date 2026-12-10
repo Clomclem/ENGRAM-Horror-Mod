@@ -1,5 +1,6 @@
 package horror.blueice129.utils;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
@@ -11,6 +12,14 @@ import net.minecraft.entity.player.PlayerEntity;
 public class TorchPlacer {
 
     public static boolean placeTorch(World world, BlockPos pos, Random random, PlayerEntity player){
+        return placeTorch(world, pos, random, player, Block.NOTIFY_ALL);
+    }
+
+    /**
+     * @param flags setBlockState flags. Pass {@link Block#NOTIFY_LISTENERS} to skip neighbour updates
+     *              (a torch needs none), which is cheaper when placing many.
+     */
+    public static boolean placeTorch(World world, BlockPos pos, Random random, PlayerEntity player, int flags){
         if (player != null && LineOfSightUtils.hasLineOfSight(player, pos, 200)) {
             return false;
         }
@@ -31,10 +40,10 @@ public class TorchPlacer {
         Direction selectedDir = validDirections[random.nextInt(validCount)];
         
         if (selectedDir == Direction.DOWN) {
-            world.setBlockState(pos, Blocks.TORCH.getDefaultState());
+            world.setBlockState(pos, Blocks.TORCH.getDefaultState(), flags);
         } else {
             world.setBlockState(pos, Blocks.WALL_TORCH.getDefaultState()
-                .with(Properties.HORIZONTAL_FACING, selectedDir.getOpposite()));
+                .with(Properties.HORIZONTAL_FACING, selectedDir.getOpposite()), flags);
         }
         return true;
     }
