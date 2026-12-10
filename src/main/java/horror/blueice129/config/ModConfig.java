@@ -36,7 +36,7 @@ public class ModConfig {
     public boolean enableFpsChange = true;
     public boolean enableMouseSensitivityChange = true;
     public boolean enableSmoothLightingChange = true;
-    
+
     public boolean enableMusicVolumeLocking = true;
     public SpeedOption speedOfProgression = SpeedOption.NORMAL;
     public int autoLanPort = DEFAULT_AUTO_LAN_PORT;

@@ -39,6 +39,9 @@ public class GoalProfileRegistry {
         // PASSIVE State Profile
         registerProfile(EntityState.PASSIVE, createPassiveProfile());
         
+        // STARING State Profile
+        registerProfile(EntityState.STARING, createStaringProfile());
+
         // PANICED State Profile
         registerProfile(EntityState.PANICED, createPanicedProfile());
 
@@ -72,6 +75,15 @@ public class GoalProfileRegistry {
             .addGoal(3, new LookAroundGoal(entity));
     }
     
+    /**
+     * Create the goal profile for STARING state
+     */
+    private GoalProfile createStaringProfile() {
+        return GoalProfile.create()
+            .addGoal(0, new SwimGoal(entity))
+            .addGoal(1, new StareAtPlayerGoal(entity));
+    }
+
     /**
      * Create the goal profile for PANICED state
      */

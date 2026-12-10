@@ -232,16 +232,49 @@ public class Blueice129SpawnScheduler {
      * @param server The Minecraft server instance
      */
     private static void spawnEntity(ServerWorld world, BlockPos pos, MinecraftServer server) {
+        spawnEntity(world, pos, server, null, null);
+    }
+
+    /**
+     * Spawns the Blueice129 entity at the specified location.
+     *
+     * @param lookTarget Point the entity should face on spawn (e.g. the player's eyes),
+     *                   or null for a random facing
+     * @param initialState State to start in, or null for the default. Any explicit state also makes
+     *                   the entity persistent so vanilla despawning cannot remove it silently.
+     * @return true if the entity was spawned
+     */
+    public static boolean spawnEntity(ServerWorld world, BlockPos pos, MinecraftServer server,
+            net.minecraft.util.math.Vec3d lookTarget, Blueice129Entity.EntityState initialState) {
         Blueice129Entity entity = HorrorMod129.BLUEICE129_ENTITY.create(world);
 
         if (entity == null) {
             HorrorMod129.LOGGER.error("Failed to create Blueice129Entity instance");
-            return;
+            return false;
+        }
+
+        double x = pos.getX() + 0.5;
+        double z = pos.getZ() + 0.5;
+        float yaw = RANDOM.nextFloat() * 360.0f;
+        float pitch = 0.0f;
+        if (lookTarget != null) {
+            double dx = lookTarget.x - x;
+            double dy = lookTarget.y - (pos.getY() + entity.getStandingEyeHeight());
+            double dz = lookTarget.z - z;
+            yaw = (float) (net.minecraft.util.math.MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0f;
+            pitch = (float) -(net.minecraft.util.math.MathHelper.atan2(dy, Math.sqrt(dx * dx + dz * dz))
+                    * (180.0 / Math.PI));
         }
 
         // Set position
-        entity.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
-                RANDOM.nextFloat() * 360.0f, 0.0f);
+        entity.refreshPositionAndAngles(x, pos.getY(), z, yaw, pitch);
+        entity.setHeadYaw(yaw);
+        entity.setBodyYaw(yaw);
+
+        if (initialState != null) {
+            entity.setState(initialState);
+            entity.setPersistent();
+        }
 
         // Spawn the entity in the world
         if (world.spawnEntity(entity)) {
@@ -256,9 +289,11 @@ public class Blueice129SpawnScheduler {
 
             HorrorMod129.LOGGER.info("Blueice129 entity spawned at {} {} {}",
                     pos.getX(), pos.getY(), pos.getZ());
+            return true;
         } else {
             HorrorMod129.LOGGER.warn("Failed to spawn Blueice129 entity at {} {} {}",
                     pos.getX(), pos.getY(), pos.getZ());
+            return false;
         }
     }
 

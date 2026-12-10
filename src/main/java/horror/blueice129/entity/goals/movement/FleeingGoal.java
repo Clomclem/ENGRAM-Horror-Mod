@@ -40,8 +40,8 @@ public class FleeingGoal extends BaseBlueice129Goal {
     public void tick() {
         fleeTime--;
         
-        // Flee from player if nearby
-        if (targetPlayer != null && entity.squaredDistanceTo(targetPlayer) < 256.0) {
+        // Flee from player if nearby (40 blocks: must cover the 30 block STARING trigger distance)
+        if (targetPlayer != null && entity.squaredDistanceTo(targetPlayer) < 1600.0) {
             // Calculate flee direction (away from player)
             double dx = entity.getX() - targetPlayer.getX();
             double dz = entity.getZ() - targetPlayer.getZ();

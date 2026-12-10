@@ -23,6 +23,7 @@ import horror.blueice129.feature.TwoPlayerSleep;
 import horror.blueice129.feature.BridgeOverWater;
 import horror.blueice129.debug.LineOfSightChecker;
 import horror.blueice129.entity.Blueice129Entity;
+import horror.blueice129.scheduler.StalkerSpawnScheduler;
 import horror.blueice129.sounds.FakeFootsteps;
 import horror.blueice129.sounds.StalkingFootsteps;
 import horror.blueice129.scheduler.Blueice129SpawnScheduler;
@@ -114,6 +115,19 @@ public class DebugCommands {
                                 .executes(context -> executeEvent(context.getSource(), "chunk_deletion")))
                             .then(literal("burning_forest")
                                 .executes(context -> executeEvent(context.getSource(), "burning_forest"))))
+                        .then(literal("stalk")
+                            .executes(context -> {
+                                ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                                BlockPos spot = StalkerSpawnScheduler.trySpawnFor(player);
+                                if (spot == null) {
+                                    context.getSource().sendError(Text.literal(
+                                            "No stalker spawned (one already exists, or no line-of-sight spot found)"));
+                                    return 0;
+                                }
+                                context.getSource().sendFeedback(() -> Text.literal(
+                                        "Stalker spawned at " + spot.toShortString()), false);
+                                return 1;
+                            }))
                         .then(literal("fakechat")
                             .then(argument("message", StringArgumentType.greedyString())
                                 .executes(context -> {

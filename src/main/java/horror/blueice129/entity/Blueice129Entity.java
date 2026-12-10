@@ -68,8 +68,13 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
         return this.inventory;
     }
 
+    /** In the STARING state, a player coming this close makes the entity flee. */
+    public static final double STARE_FLEE_DISTANCE = 30.0;
+
     public enum EntityState {
         PASSIVE, // Default state, does nothing really
+        STARING, // stands still and stares at the player until they get within
+                 // STARE_FLEE_DISTANCE blocks, then flees
         PANICED, // jumps, cycles hotbar, head jerks around like mouse is being
                  // shaken, crouches randomly
         FLEEING, // runs away from player, attempts to break line of sight, occasionally looks
@@ -238,6 +243,14 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
         }
 
         switch (currentState) {
+            case STARING:
+                // Flee when the player gets close or hurts us
+                if (this.getWorld().getClosestPlayer(this, STARE_FLEE_DISTANCE) != null
+                        || checkPlayerDamagesEntity()) {
+                    setState(EntityState.FLEEING);
+                    should_logout_after_menu = true;
+                }
+                break;
             case PASSIVE:
 
                 if (ticksInCurrentState < 20 * 3) {
