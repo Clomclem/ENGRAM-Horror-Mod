@@ -5,6 +5,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public class FallDamageEvent {
 
@@ -24,7 +25,19 @@ public class FallDamageEvent {
         return false;
     }
 
+    /** The player is "inside" a room, so a wall should be close. Give up past this many blocks. */
+    private static final int MAX_WALL_DISTANCE = 48;
+
+    /**
+     * Air in a loaded chunk. Reading an unloaded chunk makes the server thread load (or generate) it
+     * and wait, which froze the game for 40+ seconds when this scanned outwards through open sky.
+     */
+    private static boolean isLoadedAir(World world, BlockPos pos) {
+        return world.isChunkLoaded(pos) && world.isAir(pos);
+    }
+
     private static BlockPos findSuitableFallSpot(PlayerEntity player) {
+        World world = player.getWorld();
         for (int i = 0; i < 3; i++) {
             String[] cardinalDirections = { "N", "E", "S", "W" };
             // pick a random cardinal direction
@@ -33,21 +46,26 @@ public class FallDamageEvent {
             BlockPos playerPos = player.getBlockPos();
             // loop in dir until wall, then go 2 more blocks in that direction
             BlockPos checkPos = playerPos;
-            while (player.getWorld().isAir(checkPos)) {
+            int steps = 0;
+            while (steps < MAX_WALL_DISTANCE && isLoadedAir(world, checkPos)) {
                 checkPos = PlayerUtils.getRelativeBlockPos(checkPos, randomDirection);
+                steps++;
+            }
+            if (steps >= MAX_WALL_DISTANCE) {
+                continue; // open space, no wall in this direction
             }
             checkPos = PlayerUtils.getRelativeBlockPos(checkPos, randomDirection);
             checkPos = PlayerUtils.getRelativeBlockPos(checkPos, randomDirection);
             // get ground position below checkPos if it's air, if not, just loop again
-            if (player.getWorld().isAir(checkPos)) {
-                while (player.getWorld().isAir(checkPos)) {
+            if (isLoadedAir(world, checkPos)) {
+                while (checkPos.getY() > world.getBottomY() && isLoadedAir(world, checkPos)) {
                     checkPos = checkPos.down();
                 }
+                if (checkPos.getY() <= world.getBottomY()) {
+                    continue; // no ground
+                }
                 return checkPos.up(); // return the block above the ground
-            } else {
-                continue; // try another direction
             }
-
         }
         return null; // no suitable spot found after 3 tries
     }
