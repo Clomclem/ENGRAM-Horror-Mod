@@ -9,6 +9,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -83,7 +84,14 @@ public class PaperNotesScheduler {
 
             iterator.remove();
             handled++;
-            if (chunk.getBlockEntity(pending.pos) instanceof ChestBlockEntity chest) {
+
+            boolean tooClose = false;
+            for (ServerPlayerEntity e : server.getPlayerManager().getPlayerList()) {
+                if (e.getPos().distanceTo(pending.pos.toCenterPos()) < 10.0) {
+                    tooClose = true;
+                }
+            }
+            if (chunk.getBlockEntity(pending.pos) instanceof ChestBlockEntity chest && !tooClose) {
                 hideNote(chest);
             }
         }
