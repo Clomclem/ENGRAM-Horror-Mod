@@ -6,19 +6,7 @@ import horror.blueice129.config.ConfigManager;
 import horror.blueice129.entity.Blueice129Entity;
 import horror.blueice129.feature.CavePreMiner;
 import horror.blueice129.network.ModNetworking;
-import horror.blueice129.scheduler.AgroMeterScheduler;
-import horror.blueice129.scheduler.Blueice129SpawnScheduler;
-import horror.blueice129.scheduler.CaveMinerScheduler;
-import horror.blueice129.scheduler.StalkerSpawnScheduler;
-import horror.blueice129.scheduler.FakeFootstepScheduler;
-import horror.blueice129.scheduler.HomeEventScheduler;
-import horror.blueice129.scheduler.FallDamageScheduler;
-import horror.blueice129.scheduler.StalkingFootstepScheduler;
-import horror.blueice129.scheduler.PlayerDeathItemsScheduler;
-import horror.blueice129.scheduler.SmallStructureScheduler;
-import horror.blueice129.scheduler.LedgePusherScheduler;
-import horror.blueice129.scheduler.SettingsScheduler;
-import horror.blueice129.scheduler.OnWorldCreation;
+import horror.blueice129.scheduler.*;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -78,6 +66,7 @@ public class HorrorMod129 implements ModInitializer {
 		SmallStructureScheduler.register();
 		LedgePusherScheduler.register();
 		PlayerDeathItemsScheduler.register();
+		PaperNotesScheduler.register();
 		SettingsScheduler.register(); // Now server-side
 		
 		// Register fleeing entity tick handler
