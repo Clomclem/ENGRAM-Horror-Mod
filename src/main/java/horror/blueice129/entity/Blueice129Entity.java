@@ -16,6 +16,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
@@ -70,6 +71,37 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
 
     /** In the STARING state, a player coming this close makes the entity flee. */
     public static final double STARE_FLEE_DISTANCE = 30.0;
+
+    /** In the STARING state, being looked at continuously for longer than this makes the entity flee. */
+    public static final int STARE_FLEE_LOOK_TICKS = 20 * 3;
+
+    /** Cosine of the max angle between a player's view direction and the entity for it to count as "looked at" (~12 degrees). */
+    private static final double LOOKED_AT_MIN_DOT = 0.978;
+    private static final double LOOKED_AT_MAX_DISTANCE = 200.0;
+
+    private int ticksBeingStaredAt = 0;
+
+    /**
+     * True if any player is looking straight at this entity with a clear line of sight.
+     */
+    private boolean isBeingLookedAt() {
+        Vec3d myEyes = this.getEyePos();
+        for (PlayerEntity player : this.getWorld().getPlayers()) {
+            if (player.isSpectator() || !player.isAlive()) {
+                continue;
+            }
+            Vec3d toMe = myEyes.subtract(player.getEyePos());
+            double distance = toMe.length();
+            if (distance > LOOKED_AT_MAX_DISTANCE || distance < 1.0e-3) {
+                continue;
+            }
+            double dot = player.getRotationVec(1.0f).normalize().dotProduct(toMe.multiply(1.0 / distance));
+            if (dot > LOOKED_AT_MIN_DOT && player.canSee(this)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public enum EntityState {
         PASSIVE, // Default state, does nothing really
@@ -244,9 +276,12 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
 
         switch (currentState) {
             case STARING:
-                // Flee when the player gets close or hurts us
+                // Flee when the player gets close, hurts us, or stares back long enough
+                ticksBeingStaredAt = isBeingLookedAt() ? ticksBeingStaredAt + 1 : 0;
                 if (this.getWorld().getClosestPlayer(this, STARE_FLEE_DISTANCE) != null
-                        || checkPlayerDamagesEntity()) {
+                        || checkPlayerDamagesEntity()
+                        || ticksBeingStaredAt > STARE_FLEE_LOOK_TICKS) {
+                    ticksBeingStaredAt = 0;
                     setState(EntityState.FLEEING);
                     should_logout_after_menu = true;
                 }
