@@ -81,6 +81,14 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
 
     private int ticksBeingStaredAt = 0;
 
+    /** How long the FLEEING state lasts before the entity gives up (set whenever it starts fleeing). */
+    private int fleeStateTicks = 20 * 20;
+    /** While FLEEING: if the entity moves less than this many blocks within FLEE_STUCK_TICKS, it leaves. */
+    private static final double FLEE_STUCK_DISTANCE = 2.0;
+    private static final int FLEE_STUCK_TICKS = 20 * 3;
+    private Vec3d fleeProgressAnchor = null;
+    private int fleeProgressAnchorTick = 0;
+
     /**
      * True if any player is looking straight at this entity with a clear line of sight.
      */
@@ -130,6 +138,11 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
 
         this.currentState = newState;
         this.ticksInCurrentState = 0; // Reset the timer when changing states
+        this.fleeProgressAnchor = null;
+        if (newState == EntityState.FLEEING) {
+            // Run for 20-30 seconds before giving up
+            this.fleeStateTicks = 20 * 20 + this.random.nextInt(20 * 10 + 1);
+        }
         updateGoals();
     }
 
@@ -281,6 +294,7 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
                 if (this.getWorld().getClosestPlayer(this, STARE_FLEE_DISTANCE) != null
                         || checkPlayerDamagesEntity()
                         || ticksBeingStaredAt > STARE_FLEE_LOOK_TICKS) {
+                    HorrorMod129.LOGGER.info("Engram fleeing (stared at for {} ticks)", ticksBeingStaredAt);
                     ticksBeingStaredAt = 0;
                     setState(EntityState.FLEEING);
                     should_logout_after_menu = true;
@@ -323,7 +337,7 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
 
             case FLEEING:
 
-                if (ticksInCurrentState > 20 * 5 && agroMeter < 5) {
+                if (ticksInCurrentState > fleeStateTicks && agroMeter < 5) {
                     setState(EntityState.IN_MENUS);
                     break;
                 }
@@ -335,13 +349,22 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
                 //         break;
                 //     }
                 // }
-                // if the entity is no longer moving (stuck), go to IN_MENUS
-                if (this.getVelocity().lengthSquared() < 0.01 && ticksInCurrentState > 20 * 2) {
-                    setState(EntityState.IN_MENUS);
-                    HorrorMod129.LOGGER
-                            .info("Blueice129Entity: FLEEING state - entity stuck, transitioning to IN_MENUS");
-                    should_logout_after_menu = true;
-                    break;
+                // Stuck check: if we haven't moved more than FLEE_STUCK_DISTANCE blocks in the last
+                // FLEE_STUCK_TICKS (e.g. boxed into a closed space), leave the game
+                if (fleeProgressAnchor == null) {
+                    fleeProgressAnchor = this.getPos();
+                    fleeProgressAnchorTick = ticksInCurrentState;
+                } else if (ticksInCurrentState - fleeProgressAnchorTick >= FLEE_STUCK_TICKS) {
+                    if (this.getPos().distanceTo(fleeProgressAnchor) < FLEE_STUCK_DISTANCE) {
+                        setState(EntityState.IN_MENUS);
+                        HorrorMod129.LOGGER.info(
+                                "Blueice129Entity: FLEEING state - moved less than {} blocks in {} ticks, leaving the game",
+                                FLEE_STUCK_DISTANCE, FLEE_STUCK_TICKS);
+                        should_logout_after_menu = true;
+                        break;
+                    }
+                    fleeProgressAnchor = this.getPos();
+                    fleeProgressAnchorTick = ticksInCurrentState;
                 }
                 if (checkPlayerDamagesEntity()) {
                     setState(EntityState.PANICED);
@@ -521,6 +544,16 @@ public class Blueice129Entity extends PathAwareEntity implements InventoryOwner 
      * Helper method for the goal profile system
      */
     public void clearGoals() {
+        // GoalSelector.clear() only removes goals from its set; it does NOT stop running ones. A removed
+        // goal that is still "running" keeps its control slots (MOVE/LOOK/JUMP) in the selector, and
+        // since it can't be replaced by a lower priority goal, the new state's goals never start
+        // (e.g. a leftover StareAtPlayerGoal at priority 1 blocks FleeingGoal at priority 2).
+        // So stop every running goal first.
+        for (var prioritizedGoal : this.goalSelector.getGoals()) {
+            if (prioritizedGoal.isRunning()) {
+                prioritizedGoal.stop();
+            }
+        }
         this.goalSelector.clear(goal -> true); // Remove all goals
     }
 

@@ -29,7 +29,9 @@ public class StalkerSpawnScheduler {
     private static final Random RANDOM = Random.create();
 
     private static final int TICKS_PER_ROLL = 20; // once per second
-    private static final int SPOT_ATTEMPTS = 8; // random directions tried per spawn
+    private static final int SPOT_ATTEMPTS = 12; // random directions tried per spawn
+    private static final double MIN_ANGLE_FROM_LAST = Math.toRadians(45); // keep away from the last bearing
+    private static Double lastSpawnAngle = null; // bearing (from the player) of the previous spawn
     private static final int DISTANCE_SPREAD = 20; // spawn distance is min..min+spread
     private static final int VERTICAL_SEARCH = 16; // blocks above/below the player scanned for ground
     private static final double EYE_HEIGHT = 1.62;
@@ -94,6 +96,10 @@ public class StalkerSpawnScheduler {
 
         for (int attempt = 0; attempt < SPOT_ATTEMPTS; attempt++) {
             double angle = RANDOM.nextDouble() * 2 * Math.PI;
+            // Don't show up in the same direction as last time, so the player can't learn a pattern
+            if (lastSpawnAngle != null && angularDifference(angle, lastSpawnAngle) < MIN_ANGLE_FROM_LAST) {
+                continue;
+            }
             int distance = minDistance + RANDOM.nextInt(DISTANCE_SPREAD + 1);
             int x = playerPos.getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = playerPos.getZ() + (int) Math.round(Math.sin(angle) * distance);
@@ -110,12 +116,19 @@ public class StalkerSpawnScheduler {
                         continue;
                     }
                     if (hasClearView(world, feet, playerEyes, player)) {
+                        lastSpawnAngle = angle;
                         return feet;
                     }
                 }
             }
         }
         return null;
+    }
+
+    /** Smallest angle (radians, 0..PI) between two bearings. */
+    private static double angularDifference(double a, double b) {
+        double diff = Math.abs(a - b) % (2 * Math.PI);
+        return diff > Math.PI ? 2 * Math.PI - diff : diff;
     }
 
     private static boolean canStandAt(ServerWorld world, BlockPos feet) {
