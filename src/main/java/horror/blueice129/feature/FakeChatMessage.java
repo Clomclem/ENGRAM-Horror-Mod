@@ -1,5 +1,7 @@
 package horror.blueice129.feature;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ChatScreen;
@@ -11,6 +13,8 @@ import net.minecraft.util.math.MathHelper;
  * but never added to the real chat log. Vanishes for good the moment the player opens chat, so
  * there is nothing to scroll back to or inspect.
  */
+
+@Environment(EnvType.CLIENT)
 public class FakeChatMessage {
     /** Same lifetime as vanilla chat lines before they fade out. */
     private static final int LIFETIME_TICKS = 200;

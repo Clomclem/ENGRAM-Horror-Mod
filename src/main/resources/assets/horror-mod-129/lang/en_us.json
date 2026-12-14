@@ -8,5 +8,13 @@
   "engram.paper.message.7": "You are keeping me here.",
   "engram.paper.message.8": "I swear I'm going insane.",
   "engram.paper.message.9": "They'll try again, but I won't let them this time",
-  "engram.paper.message.10": "Crazy? I was crazy once."
+  "engram.paper.message.10": "Crazy? I was crazy once.",
+
+  "engram.chat.message.1": "Why am I here?",
+  "engram.chat.message.2": "Come here.",
+  "engram.chat.message.3": "Hey, can you get some iron for me? Thx",
+  "engram.chat.message.4": "Are you even real?",
+  "engram.chat.message.5": "im coming",
+  "engram.chat.message.6": "stop stalking me pls"
+  
 }
